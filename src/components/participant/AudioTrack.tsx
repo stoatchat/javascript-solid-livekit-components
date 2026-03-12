@@ -8,7 +8,9 @@ import { RemoteAudioTrack, RemoteTrackPublication } from 'livekit-client'
 import { useEnsureTrackRef } from '../../context'
 import type { JSX } from 'solid-js/jsx-runtime'
 import { createEffect, onCleanup } from 'solid-js'
-import { useMediaDeviceSelect } from 'src/signals'
+// Fixed: was `import { useMediaDeviceSelect } from 'src/signals'` (absolute path
+// that breaks outside the dev environment). Changed to a relative import.
+import { useMediaDeviceSelect } from '../../signals'
 
 /** @public */
 export interface AudioTrackProps extends JSX.AudioHTMLAttributes<HTMLAudioElement> {
@@ -32,17 +34,19 @@ export interface AudioTrackProps extends JSX.AudioHTMLAttributes<HTMLAudioElemen
 }
 
 /**
- * The AudioTrack component is responsible for rendering participant audio tracks.
- * This component must have access to the participant's context, or alternatively pass it a `Participant` as a property.
+ * The `AudioTrack` component renders a participant's audio track.
+ * This component must have access to the participant's context, or alternatively
+ * accept it via the `trackRef` prop.
  *
- * Must be using key in parent tree: (e.g. <Key />, <Show keyed />)
- * (to ensure AudioTrack is unique to each Track and props don't suddenly update to another track!)
+ * Must be used with a keyed parent (e.g. `<For>` or `<Show keyed>`) to ensure
+ * the component is remounted when the track changes rather than receiving
+ * updated props for a different track.
  *
  * @example
  * ```tsx
- *   <ParticipantTile>
- *     <AudioTrack trackRef={trackRef} />
- *   </ParticipantTile>
+ * <ParticipantTile>
+ *   <AudioTrack trackRef={trackRef} />
+ * </ParticipantTile>
  * ```
  *
  * @see `ParticipantTile` component
