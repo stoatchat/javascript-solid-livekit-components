@@ -10,17 +10,26 @@ import type { Participant } from 'livekit-client'
 import type { Observable } from 'rxjs'
 
 /**
- * The `useIsSpeaking` hook returns a `boolean` that indicates if the participant is speaking or not.
+ * The `useIsSpeaking` hook returns a reactive signal indicating whether the
+ * participant is currently speaking.
+ *
  * @example
  * ```tsx
  * const isSpeaking = useIsSpeaking(participant);
+ *
+ * <Show when={isSpeaking()}>
+ *   <SpeakingIndicator />
+ * </Show>
  * ```
  * @public
  */
 export function useIsSpeaking(participant?: Participant) {
   const p = useEnsureParticipant(participant)
-  const observable = createMemo(() => createIsSpeakingObserver(p), [p])
-  const isSpeaking = useObservableState(observable() as unknown as Observable<boolean>, p.isSpeaking)
 
-  return isSpeaking
+  // createMemo with no dependency array — Solid tracks p reactively.
+  // The previous code passed [p] as a second argument to createMemo,
+  // which Solid silently ignores.
+  const observable = createMemo(() => createIsSpeakingObserver(p) as unknown as Observable<boolean>)
+
+  return useObservableState(observable(), p.isSpeaking)
 }
