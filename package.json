@@ -45,10 +45,11 @@
     "build": "tsup",
     "prepublishOnly": "pnpm build",
     "format": "prettier --ignore-path .gitignore -w \"src/**/*.{js,ts,json,css,tsx,jsx}\" \"dev/**/*.{js,ts,json,css,tsx,jsx}\"",
-    "lint": "concurrently pnpm:lint:*",
+    "lint": "pnpm run lint:code && pnpm run lint:types",
     "lint:code": "eslint --ignore-path .gitignore --max-warnings 0 src/**/*.{js,ts,tsx,jsx}",
     "lint:types": "tsc --noEmit",
-    "update-deps": "pnpm up -Li"
+    "update-deps": "pnpm up -Li",
+    "test": "echo 'No tests specificed'"
   },
   "peerDependencies": {
     "solid-js": "^1.6.0"
@@ -57,7 +58,6 @@
     "@types/node": "^20.12.2",
     "@typescript-eslint/eslint-plugin": "^6.1.0",
     "@typescript-eslint/parser": "^6.1.0",
-    "concurrently": "^8.2.0",
     "esbuild": "^0.18.15",
     "esbuild-plugin-solid": "^0.5.0",
     "eslint": "^8.45.0",
@@ -73,7 +73,7 @@
   "keywords": [
     "solid"
   ],
-  "packageManager": "pnpm@8.6.0",
+  "packageManager": "pnpm@11.15.1+sha512.81350b07e53c9538a02f1f2303b4290fa2d7be04e56e2a970c4cc4b417dc761de196edabd49d55c7dc9580db81007c44143e4e3d7e462b3000d23c255122d065",
   "engines": {
     "node": ">=18",
     "pnpm": ">=8.6.0"
