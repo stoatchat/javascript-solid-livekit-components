@@ -1,11 +1,11 @@
 // @livekit/components-react@2.0.4
 // Apache-2.0
 
-import type { Room } from 'livekit-client'
-import { Accessor, createContext, useContext } from 'solid-js'
+import type { Room } from "livekit-client";
+import { Accessor, createContext, useContext } from "solid-js";
 
 /** @public */
-export const RoomContext = createContext<Accessor<Room | undefined>>(undefined)
+export const RoomContext = createContext<Accessor<Room | undefined>>(undefined);
 
 /**
  * Ensures that a room is provided via context.
@@ -13,11 +13,13 @@ export const RoomContext = createContext<Accessor<Room | undefined>>(undefined)
  * @public
  */
 export function useRoomContext() {
-  const ctx = useContext(RoomContext)
+  const ctx = useContext(RoomContext);
   if (!ctx) {
-    throw Error('tried to access room context outside of livekit room component')
+    throw Error(
+      "tried to access room context outside of livekit room component",
+    );
   }
-  return ctx
+  return ctx;
 }
 
 /**
@@ -25,7 +27,7 @@ export function useRoomContext() {
  * @public
  */
 export function useMaybeRoomContext() {
-  return useContext(RoomContext)
+  return useContext(RoomContext);
 }
 
 /**
@@ -34,14 +36,14 @@ export function useMaybeRoomContext() {
  * @public
  */
 export function useEnsureRoom(room?: Room) {
-  const context = useMaybeRoomContext()
+  const context = useMaybeRoomContext();
   return () => {
-    const r = room ?? context?.()
+    const r = room ?? context?.();
     if (!r) {
       throw new Error(
-        'No room provided, make sure you are inside a Room context or pass the room explicitly',
-      )
+        "No room provided, make sure you are inside a Room context or pass the room explicitly",
+      );
     }
-    return r
-  }
+    return r;
+  };
 }

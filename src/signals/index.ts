@@ -38,20 +38,20 @@
 // TODO: useVisualStableUpdate
 // TODO: useWarnAboutMissingStyles
 
-export { useConnectionState } from './useConnectionStatus'
+export { useConnectionState } from "./useConnectionStatus";
 
-export { useIsEncrypted } from './useIsEncrypted'
+export { useIsEncrypted } from "./useIsEncrypted";
 
-export type { UseIsMutedOptions } from './useIsMuted'
-export { useIsMuted } from './useIsMuted'
+export { useIsMuted } from "./useIsMuted";
+export type { UseIsMutedOptions } from "./useIsMuted";
 
-export { useIsSpeaking } from './useIsSpeaking'
+export { useIsSpeaking } from "./useIsSpeaking";
 
-export { useMediaDevices } from './useMediaDevices'
+export { useMediaDevices } from "./useMediaDevices";
 
-export { useMediaDeviceSelect } from './useMediaDeviceSelect'
+export { useMediaDeviceSelect } from "./useMediaDeviceSelect";
 
-export { useMediaTrackBySourceOrName } from './useMediaTrackBySourceOrName'
+export { useMediaTrackBySourceOrName } from "./useMediaTrackBySourceOrName";
 
-export type { UseTracksHookReturnType, UseTracksOptions } from './useTracks'
-export { useTracks } from './useTracks'
+export { useTracks } from "./useTracks";
+export type { UseTracksHookReturnType, UseTracksOptions } from "./useTracks";

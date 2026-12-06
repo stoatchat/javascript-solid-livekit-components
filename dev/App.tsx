@@ -1,8 +1,8 @@
-import type { Component } from 'solid-js'
-import styles from './App.module.css'
+import type { Component } from "solid-js";
+import styles from "./App.module.css";
 
 // TODO: we could write a test client
-import '../src'
+import "../src";
 
 const App: Component = () => {
   return (
@@ -21,7 +21,7 @@ const App: Component = () => {
         </a>
       </header>
     </div>
-  )
-}
+  );
+};
 
-export default App
+export default App;

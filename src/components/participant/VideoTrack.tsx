@@ -1,22 +1,25 @@
 // @livekit/components-react@2.0.4
 // Apache-2.0
 
-import { RemoteTrackPublication } from 'livekit-client'
-import { useMediaTrackBySourceOrName } from '../../signals/useMediaTrackBySourceOrName'
-import type { ParticipantClickEvent, TrackReference } from '@livekit/components-core'
-import { useEnsureTrackRef } from '../../context'
-import { createEffect, createSignal } from 'solid-js'
-import { createVisibilityObserver } from '@solid-primitives/intersection-observer'
-import type { JSX } from 'solid-js/jsx-runtime'
-import { debounce } from '@solid-primitives/scheduled'
+import type {
+  ParticipantClickEvent,
+  TrackReference,
+} from "@livekit/components-core";
+import { createVisibilityObserver } from "@solid-primitives/intersection-observer";
+import { debounce } from "@solid-primitives/scheduled";
+import { RemoteTrackPublication } from "livekit-client";
+import { createEffect, createSignal } from "solid-js";
+import type { JSX } from "solid-js/jsx-runtime";
+import { useEnsureTrackRef } from "../../context";
+import { useMediaTrackBySourceOrName } from "../../signals/useMediaTrackBySourceOrName";
 
 /** @public */
 export interface VideoTrackProps extends JSX.VideoHTMLAttributes<HTMLVideoElement> {
   /** The track reference of the track to render. */
-  trackRef?: TrackReference
-  onTrackClick?: (evt: ParticipantClickEvent) => void
-  onSubscriptionStatusChanged?: (subscribed: boolean) => void
-  manageSubscription?: boolean
+  trackRef?: TrackReference;
+  onTrackClick?: (evt: ParticipantClickEvent) => void;
+  onSubscriptionStatusChanged?: (subscribed: boolean) => void;
+  manageSubscription?: boolean;
 }
 
 /**
@@ -31,16 +34,20 @@ export interface VideoTrackProps extends JSX.VideoHTMLAttributes<HTMLVideoElemen
  * @public
  */
 export function VideoTrack(props: VideoTrackProps) {
-  const trackReference = useEnsureTrackRef(props.trackRef)
+  const trackReference = useEnsureTrackRef(props.trackRef);
 
-  let mediaEl: HTMLVideoElement | undefined
+  let mediaEl: HTMLVideoElement | undefined;
 
-  const useVisibilityObserver = createVisibilityObserver({ threshold: 0.8 })
-  const visible = useVisibilityObserver(() => mediaEl)
+  const useVisibilityObserver = createVisibilityObserver({ threshold: 0.8 });
+  const visible = useVisibilityObserver(() => mediaEl);
 
-  const [maintainedVisibility, setMaintainedVisibility] = createSignal<boolean>()
-  const updateVisibility = debounce((vis: boolean) => setMaintainedVisibility(vis), 3000)
-  createEffect(() => updateVisibility(visible()))
+  const [maintainedVisibility, setMaintainedVisibility] =
+    createSignal<boolean>();
+  const updateVisibility = debounce(
+    (vis: boolean) => setMaintainedVisibility(vis),
+    3000,
+  );
+  createEffect(() => updateVisibility(visible()));
 
   createEffect(() => {
     if (
@@ -49,9 +56,9 @@ export function VideoTrack(props: VideoTrackProps) {
       maintainedVisibility() === false &&
       visible() === false
     ) {
-      trackReference.publication.setSubscribed(false)
+      trackReference.publication.setSubscribed(false);
     }
-  })
+  });
 
   createEffect(() => {
     if (
@@ -59,24 +66,35 @@ export function VideoTrack(props: VideoTrackProps) {
       trackReference.publication instanceof RemoteTrackPublication &&
       visible()
     ) {
-      trackReference.publication.setSubscribed(true)
+      trackReference.publication.setSubscribed(true);
     }
-  })
+  });
 
-  const { elementProps, publication, isSubscribed } = useMediaTrackBySourceOrName(trackReference, {
-    element: () => mediaEl,
-    // @ts-expect-error ???
-    props,
-  })
+  const { elementProps, publication, isSubscribed } =
+    useMediaTrackBySourceOrName(trackReference, {
+      element: () => mediaEl,
+      // @ts-expect-error ???
+      props,
+    });
 
   createEffect(() => {
-    props.onSubscriptionStatusChanged?.(!!isSubscribed())
-  })
+    props.onSubscriptionStatusChanged?.(!!isSubscribed());
+  });
 
   const clickHandler = (evt: MouseEvent) => {
-    ;(props.onClick as (evt: MouseEvent) => void)?.(evt)
-    props.onTrackClick?.({ participant: trackReference?.participant, track: publication() })
-  }
+    (props.onClick as (evt: MouseEvent) => void)?.(evt);
+    props.onTrackClick?.({
+      participant: trackReference?.participant,
+      track: publication(),
+    });
+  };
 
-  return <video ref={mediaEl} {...elementProps} muted={true} onClick={clickHandler}></video>
+  return (
+    <video
+      ref={mediaEl}
+      {...elementProps}
+      muted={true}
+      onClick={clickHandler}
+    ></video>
+  );
 }
