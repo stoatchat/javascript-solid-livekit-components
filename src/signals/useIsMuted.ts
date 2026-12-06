@@ -3,7 +3,6 @@
 
 import {
   type TrackReferenceOrPlaceholder,
-  getTrackReferenceId,
   mutedObserver,
 } from "@livekit/components-core";
 import type { Participant, Track } from "livekit-client";
@@ -48,7 +47,7 @@ export function useIsMuted(
   createEffect(() => {
     const listener = mutedObserver(ref).subscribe(setIsMuted);
     return () => listener.unsubscribe();
-  }, [getTrackReferenceId(ref)]);
+  });
 
   return isMuted;
 }

@@ -5,7 +5,6 @@ import type { TrackIdentifier } from "@livekit/components-core";
 import {
   getTrackByIdentifier,
   isLocal,
-  isTrackReference,
   log,
   setupMediaTrack,
 } from "@livekit/components-core";
@@ -43,11 +42,7 @@ export function useMediaTrackBySourceOrName(
   const mediaTrack = createMemo(() => {
     // { className, trackObserver }
     return setupMediaTrack(observerOptions);
-  }, [
-    observerOptions.participant.sid ?? observerOptions.participant.identity,
-    observerOptions.source,
-    isTrackReference(observerOptions) && observerOptions.publication.trackSid,
-  ]);
+  });
 
   createEffect(() => {
     const subscription = mediaTrack().trackObserver.subscribe((publication) => {

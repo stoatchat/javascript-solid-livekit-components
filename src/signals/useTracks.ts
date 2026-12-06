@@ -80,7 +80,7 @@ export function useTracks<T extends SourcesArray = Track.Source[]>(
     });
 
     return () => subscription.unsubscribe();
-  }, [room(), JSON.stringify(options.updateOnlyOn), JSON.stringify(sources)]);
+  });
 
   const maybeTrackReferences = createMemo(() => {
     if (isSourcesWithOptions(sources)) {

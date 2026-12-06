@@ -19,7 +19,7 @@ import type { Observable } from "rxjs";
  */
 export function useIsSpeaking(participant?: Participant) {
   const p = useEnsureParticipant(participant);
-  const observable = createMemo(() => createIsSpeakingObserver(p), [p]);
+  const observable = createMemo(() => createIsSpeakingObserver(p));
   const isSpeaking = useObservableState(
     observable() as unknown as Observable<boolean>,
     p.isSpeaking,

@@ -95,6 +95,6 @@ export function VideoTrack(props: VideoTrackProps) {
       {...elementProps}
       muted={true}
       onClick={clickHandler}
-    ></video>
+    />
   );
 }

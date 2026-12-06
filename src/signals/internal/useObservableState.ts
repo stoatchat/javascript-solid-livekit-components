@@ -17,6 +17,6 @@ export function useObservableState<T>(
     if (typeof window === "undefined" || !observable) return;
     const subscription = observable.subscribe(setState);
     return () => subscription.unsubscribe();
-  }, [observable]);
+  });
   return state;
 }
