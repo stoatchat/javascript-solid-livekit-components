@@ -1,7 +1,6 @@
 // @livekit/components-react@2.0.4
 // Apache-2.0
 
-// @ts-ignore
 import type { Observable } from 'rxjs'
 import { createEffect, createSignal } from 'solid-js'
 

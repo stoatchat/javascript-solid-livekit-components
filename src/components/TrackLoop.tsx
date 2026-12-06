@@ -33,9 +33,9 @@ export interface TrackLoopProps {
  * ```
  * @public
  */
-export function TrackLoop({ tracks, ...props }: TrackLoopProps) {
+export function TrackLoop(props: TrackLoopProps) {
   return (
-    <Key each={tracks()} by={item => getTrackReferenceId(item)}>
+    <Key each={props.tracks()} by={item => getTrackReferenceId(item)}>
       {trackReference => (
         <TrackRefContext.Provider value={trackReference()}>
           {props.children({})}

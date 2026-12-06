@@ -27,18 +27,11 @@ export interface VideoTrackProps extends JSX.VideoHTMLAttributes<HTMLVideoElemen
  * ```tsx
  * <VideoTrack trackRef={trackRef} />
  * ```
- * @see {@link @livekit/components-react#ParticipantTile | ParticipantTile}
+ * @see {@link @livekit/components-react#ParticipantTile | ParticipantTile}
  * @public
  */
-export function VideoTrack({
-  onTrackClick,
-  onClick,
-  onSubscriptionStatusChanged,
-  trackRef,
-  manageSubscription,
-  ...props
-}: VideoTrackProps) {
-  const trackReference = useEnsureTrackRef(trackRef)
+export function VideoTrack(props: VideoTrackProps) {
+  const trackReference = useEnsureTrackRef(props.trackRef)
 
   let mediaEl: HTMLVideoElement | undefined
 
@@ -51,7 +44,7 @@ export function VideoTrack({
 
   createEffect(() => {
     if (
-      manageSubscription &&
+      props.manageSubscription &&
       trackReference.publication instanceof RemoteTrackPublication &&
       maintainedVisibility() === false &&
       visible() === false
@@ -62,7 +55,7 @@ export function VideoTrack({
 
   createEffect(() => {
     if (
-      manageSubscription &&
+      props.manageSubscription &&
       trackReference.publication instanceof RemoteTrackPublication &&
       visible()
     ) {
@@ -77,12 +70,12 @@ export function VideoTrack({
   })
 
   createEffect(() => {
-    onSubscriptionStatusChanged?.(!!isSubscribed())
+    props.onSubscriptionStatusChanged?.(!!isSubscribed())
   })
 
   const clickHandler = (evt: MouseEvent) => {
-    ;(onClick as (evt: MouseEvent) => void)?.(evt)
-    onTrackClick?.({ participant: trackReference?.participant, track: publication() })
+    ;(props.onClick as (evt: MouseEvent) => void)?.(evt)
+    props.onTrackClick?.({ participant: trackReference?.participant, track: publication() })
   }
 
   return <video ref={mediaEl} {...elementProps} muted={true} onClick={clickHandler}></video>
