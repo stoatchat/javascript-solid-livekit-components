@@ -1,12 +1,14 @@
 // @livekit/components-react@2.0.4
 // Apache-2.0
 
-import type { Participant } from 'livekit-client'
-import { useMaybeTrackRefContext } from './track-reference-context'
-import { createContext, useContext } from 'solid-js'
+import type { Participant } from "livekit-client";
+import { createContext, useContext } from "solid-js";
+import { useMaybeTrackRefContext } from "./track-reference-context";
 
 /** @public */
-export const ParticipantContext = createContext<Participant | undefined>(undefined)
+export const ParticipantContext = createContext<Participant | undefined>(
+  undefined,
+);
 
 /**
  * Ensures that a participant is provided via context.
@@ -14,11 +16,13 @@ export const ParticipantContext = createContext<Participant | undefined>(undefin
  * @public
  */
 export function useParticipantContext() {
-  const participant = useContext(ParticipantContext)
+  const participant = useContext(ParticipantContext);
   if (!participant) {
-    throw Error('tried to access participant context outside of participant context provider')
+    throw Error(
+      "tried to access participant context outside of participant context provider",
+    );
   }
-  return participant
+  return participant;
 }
 
 /**
@@ -26,7 +30,7 @@ export function useParticipantContext() {
  * @public
  */
 export function useMaybeParticipantContext() {
-  return useContext(ParticipantContext)
+  return useContext(ParticipantContext);
 }
 
 /**
@@ -35,13 +39,13 @@ export function useMaybeParticipantContext() {
  * @public
  */
 export function useEnsureParticipant(participant?: Participant) {
-  const context = useMaybeParticipantContext()
-  const trackContext = useMaybeTrackRefContext()
-  const p = participant ?? context ?? trackContext?.participant
+  const context = useMaybeParticipantContext();
+  const trackContext = useMaybeTrackRefContext();
+  const p = participant ?? context ?? trackContext?.participant;
   if (!p) {
     throw new Error(
-      'No participant provided, make sure you are inside a participant context or pass the participant explicitly',
-    )
+      "No participant provided, make sure you are inside a participant context or pass the participant explicitly",
+    );
   }
-  return p
+  return p;
 }

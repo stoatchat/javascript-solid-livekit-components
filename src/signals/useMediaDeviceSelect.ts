@@ -1,17 +1,26 @@
 // @livekit/components-react@2.9.15
 // Apache-2.0
 
-import { createMediaDeviceObserver, setupDeviceSelector } from '@livekit/components-core'
-import { LocalAudioTrack, LocalVideoTrack, Room } from 'livekit-client'
-import { createEffect, createMemo, createSignal, on, onCleanup } from 'solid-js'
-import { useMaybeRoomContext } from 'src/context'
-import { useObservableState } from './internal'
+import {
+  createMediaDeviceObserver,
+  setupDeviceSelector,
+} from "@livekit/components-core";
+import { LocalAudioTrack, LocalVideoTrack, Room } from "livekit-client";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  on,
+  onCleanup,
+} from "solid-js";
+import { useMaybeRoomContext } from "../context";
+import { useObservableState } from "./internal";
 
 /** @public */
 export interface UseMediaDeviceSelectProps {
-  kind: MediaDeviceKind
-  room?: Room
-  track?: LocalAudioTrack | LocalVideoTrack
+  kind: MediaDeviceKind;
+  room?: Room;
+  track?: LocalAudioTrack | LocalVideoTrack;
   /**
    * this will call getUserMedia if the permissions are not yet given to enumerate the devices with device labels.
    * in some browsers multiple calls to getUserMedia result in multiple permission prompts.
@@ -21,13 +30,13 @@ export interface UseMediaDeviceSelectProps {
    * @see {@link MediaDeviceMenu}
    * @see {@link https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/enumerateDevices | MDN enumerateDevices}
    */
-  requestPermissions?: boolean
+  requestPermissions?: boolean;
   /**
    * this callback gets called if an error is thrown when failing to select a device and also if a user
    * denied permissions, eventhough the `requestPermissions` option is set to `true`.
    * Most commonly this will emit a MediaDeviceError
    */
-  onError?: (e: Error) => void
+  onError?: (e: Error) => void;
 }
 
 /**
@@ -48,48 +57,52 @@ export function useMediaDeviceSelect({
   requestPermissions,
   onError,
 }: UseMediaDeviceSelectProps) {
-  const roomContext = useMaybeRoomContext()
-  const roomFallback = createMemo(() => room ?? roomContext?.() ?? new Room())
+  const roomContext = useMaybeRoomContext();
+  const roomFallback = createMemo(() => room ?? roomContext?.() ?? new Room());
 
   // List of all devices.
   const deviceObserver = createMemo(() =>
     createMediaDeviceObserver(kind, onError, requestPermissions),
-  )
+  );
 
-  const devices = useObservableState(deviceObserver(), [] as MediaDeviceInfo[])
+  const devices = useObservableState(deviceObserver(), [] as MediaDeviceInfo[]);
 
   // Active device management.
   const [currentDeviceId, setCurrentDeviceId] = createSignal(
-    roomFallback()?.getActiveDevice(kind) ?? 'default',
-  )
+    roomFallback()?.getActiveDevice(kind) ?? "default",
+  );
 
-  const deviceSelector = createMemo(() => setupDeviceSelector(kind, roomFallback()))
+  const deviceSelector = createMemo(() =>
+    setupDeviceSelector(kind, roomFallback()),
+  );
 
   createEffect(
     on(
       () => deviceSelector(),
       ({ activeDeviceObservable }) => {
-        const listener = activeDeviceObservable.subscribe(deviceId => {
+        const listener = activeDeviceObservable.subscribe((deviceId) => {
           if (!deviceId) {
-            return
+            return;
           }
-          console.info('setCurrentDeviceId', deviceId)
-          setCurrentDeviceId(deviceId)
-        })
+          console.info("setCurrentDeviceId", deviceId);
+          setCurrentDeviceId(deviceId);
+        });
 
         onCleanup(() => {
-          listener?.unsubscribe()
-        })
+          listener?.unsubscribe();
+        });
       },
     ),
-  )
+  );
 
   return {
     devices,
     className: () => deviceSelector().className,
     activeDeviceId: currentDeviceId,
     setActiveMediaDevice: (
-      ...args: Parameters<ReturnType<typeof deviceSelector>['setActiveMediaDevice']>
+      ...args: Parameters<
+        ReturnType<typeof deviceSelector>["setActiveMediaDevice"]
+      >
     ) => deviceSelector().setActiveMediaDevice(...args),
-  }
+  };
 }

@@ -8,11 +8,16 @@ export {
   useEnsureParticipant,
   useMaybeParticipantContext,
   useParticipantContext,
-} from './participant-context'
-export { RoomContext, useEnsureRoom, useMaybeRoomContext, useRoomContext } from './room-context'
+} from "./participant-context";
+export {
+  RoomContext,
+  useEnsureRoom,
+  useMaybeRoomContext,
+  useRoomContext,
+} from "./room-context";
 export {
   TrackRefContext,
   useEnsureTrackRef,
   useMaybeTrackRefContext,
   useTrackRefContext,
-} from './track-reference-context'
+} from "./track-reference-context";

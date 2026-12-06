@@ -2,20 +2,20 @@
 // Apache-2.0
 
 import {
-  getTrackReferenceId,
   type TrackReference,
   type TrackReferenceOrPlaceholder,
-} from '@livekit/components-core'
-import { TrackRefContext } from '../context/track-reference-context'
-import { Accessor, Component } from 'solid-js'
-import { Key } from '@solid-primitives/keyed'
+  getTrackReferenceId,
+} from "@livekit/components-core";
+import { Key } from "@solid-primitives/keyed";
+import { Accessor, Component } from "solid-js";
+import { TrackRefContext } from "../context/track-reference-context";
 
 /** @public */
 export interface TrackLoopProps {
   /** Track references to loop over. You can the use `useTracks()` hook to get TrackReferences. */
-  tracks: Accessor<TrackReference[] | TrackReferenceOrPlaceholder[]>
+  tracks: Accessor<TrackReference[] | TrackReferenceOrPlaceholder[]>;
   /** The template component to be used in the loop. */
-  children: Component
+  children: Component;
 }
 
 /**
@@ -33,14 +33,14 @@ export interface TrackLoopProps {
  * ```
  * @public
  */
-export function TrackLoop({ tracks, ...props }: TrackLoopProps) {
+export function TrackLoop(props: TrackLoopProps) {
   return (
-    <Key each={tracks()} by={item => getTrackReferenceId(item)}>
-      {trackReference => (
+    <Key each={props.tracks()} by={(item) => getTrackReferenceId(item)}>
+      {(trackReference) => (
         <TrackRefContext.Provider value={trackReference()}>
           {props.children({})}
         </TrackRefContext.Provider>
       )}
     </Key>
-  )
+  );
 }
