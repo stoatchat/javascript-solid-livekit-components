@@ -12,17 +12,17 @@ import { createEffect, createMemo, createSignal } from "solid-js";
 import type { JSX } from "solid-js/jsx-runtime";
 
 /** @public */
-export interface UseMediaTrackOptions {
-  element?: () => HTMLMediaElement | undefined;
-  props?: JSX.HTMLAttributes<HTMLVideoElement | HTMLAudioElement>;
+export interface UseMediaTrackOptions<T extends HTMLMediaElement> {
+  element?: () => T | undefined;
+  props?: JSX.HTMLAttributes<T>;
 }
 
 /**
  * @internal
  */
-export function useMediaTrackBySourceOrName(
+export function useMediaTrackBySourceOrName<T extends HTMLMediaElement>(
   observerOptions: TrackIdentifier,
-  options: UseMediaTrackOptions = {},
+  options: UseMediaTrackOptions<T> = {},
 ) {
   const [publication, setPublication] = createSignal(
     getTrackByIdentifier(observerOptions),

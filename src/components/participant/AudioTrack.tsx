@@ -4,7 +4,7 @@
 import type { TrackReference } from "@livekit/components-core";
 import { log } from "@livekit/components-core";
 import { RemoteAudioTrack, RemoteTrackPublication } from "livekit-client";
-import { createEffect, onCleanup } from "solid-js";
+import { createEffect, onCleanup, splitProps } from "solid-js";
 import type { JSX } from "solid-js/jsx-runtime";
 import { useEnsureTrackRef } from "../../context";
 import { useMediaDeviceSelect } from "../../signals";
@@ -49,18 +49,25 @@ export interface AudioTrackProps extends JSX.AudioHTMLAttributes<HTMLAudioElemen
  * @public
  */
 export function AudioTrack(props: AudioTrackProps) {
-  const trackReference = useEnsureTrackRef(props.trackRef);
+  const [local, remote] = splitProps(props, [
+    "trackRef",
+    "onSubscriptionStatusChanged",
+    "volume",
+    "muted",
+    "enableBoosting",
+  ]);
+  const trackReference = useEnsureTrackRef(local.trackRef);
 
   let mediaEl: HTMLAudioElement | undefined;
 
   const { elementProps, isSubscribed, track, publication } =
     useMediaTrackBySourceOrName(trackReference, {
       element: () => mediaEl,
-      props,
+      props: remote,
     });
 
   createEffect(() => {
-    props.onSubscriptionStatusChanged?.(!!isSubscribed());
+    local.onSubscriptionStatusChanged?.(!!isSubscribed());
   });
 
   let gainContext:
@@ -76,12 +83,12 @@ export function AudioTrack(props: AudioTrackProps) {
 
   createEffect(() => {
     const t = track();
-    if (t === undefined || props.volume === undefined) {
+    if (t === undefined || local.volume === undefined) {
       return;
     }
     if (t instanceof RemoteAudioTrack) {
-      if (!props.enableBoosting || props.volume <= 1) {
-        t.setVolume(props.volume);
+      if (!local.enableBoosting || local.volume <= 1) {
+        t.setVolume(local.volume);
 
         if (gainContext) {
           gainContext.gainNode.disconnect();
@@ -90,7 +97,7 @@ export function AudioTrack(props: AudioTrackProps) {
         }
       } else {
         if (gainContext) {
-          gainContext.gainNode.gain.value = props.volume;
+          gainContext.gainNode.gain.value = local.volume;
         } else {
           t.setVolume(0);
 
@@ -112,7 +119,7 @@ export function AudioTrack(props: AudioTrackProps) {
             new MediaStream([t.mediaStreamTrack]),
           );
 
-          gainNode.gain.value = props.volume;
+          gainNode.gain.value = local.volume;
           gainNode.connect(audioContext.destination);
           source.connect(gainNode);
 
@@ -129,11 +136,11 @@ export function AudioTrack(props: AudioTrackProps) {
 
   createEffect(() => {
     const pub = publication();
-    if (pub === undefined || props.muted === undefined) {
+    if (pub === undefined || local.muted === undefined) {
       return;
     }
     if (pub instanceof RemoteTrackPublication) {
-      pub.setEnabled(!props.muted);
+      pub.setEnabled(!local.muted);
     } else {
       log.warn("Can only call setEnabled on remote track publications.");
     }

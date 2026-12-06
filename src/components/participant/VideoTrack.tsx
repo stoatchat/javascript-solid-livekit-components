@@ -8,7 +8,7 @@ import type {
 import { createVisibilityObserver } from "@solid-primitives/intersection-observer";
 import { debounce } from "@solid-primitives/scheduled";
 import { RemoteTrackPublication } from "livekit-client";
-import { createEffect, createSignal } from "solid-js";
+import { createEffect, createSignal, splitProps } from "solid-js";
 import type { JSX } from "solid-js/jsx-runtime";
 import { useEnsureTrackRef } from "../../context";
 import { useMediaTrackBySourceOrName } from "../../signals/useMediaTrackBySourceOrName";
@@ -34,7 +34,14 @@ export interface VideoTrackProps extends JSX.VideoHTMLAttributes<HTMLVideoElemen
  * @public
  */
 export function VideoTrack(props: VideoTrackProps) {
-  const trackReference = useEnsureTrackRef(props.trackRef);
+  const [local, remote] = splitProps(props, [
+    "trackRef",
+    "onTrackClick",
+    "onSubscriptionStatusChanged",
+    "manageSubscription",
+  ]);
+
+  const trackReference = useEnsureTrackRef(local.trackRef);
 
   let mediaEl: HTMLVideoElement | undefined;
 
@@ -51,7 +58,7 @@ export function VideoTrack(props: VideoTrackProps) {
 
   createEffect(() => {
     if (
-      props.manageSubscription &&
+      local.manageSubscription &&
       trackReference.publication instanceof RemoteTrackPublication &&
       maintainedVisibility() === false &&
       visible() === false
@@ -62,7 +69,7 @@ export function VideoTrack(props: VideoTrackProps) {
 
   createEffect(() => {
     if (
-      props.manageSubscription &&
+      local.manageSubscription &&
       trackReference.publication instanceof RemoteTrackPublication &&
       visible()
     ) {
@@ -73,17 +80,16 @@ export function VideoTrack(props: VideoTrackProps) {
   const { elementProps, publication, isSubscribed } =
     useMediaTrackBySourceOrName(trackReference, {
       element: () => mediaEl,
-      // @ts-expect-error ???
-      props,
+      props: remote,
     });
 
   createEffect(() => {
-    props.onSubscriptionStatusChanged?.(!!isSubscribed());
+    local.onSubscriptionStatusChanged?.(!!isSubscribed());
   });
 
   const clickHandler = (evt: MouseEvent) => {
-    (props.onClick as (evt: MouseEvent) => void)?.(evt);
-    props.onTrackClick?.({
+    (remote.onClick as (evt: MouseEvent) => void)?.(evt);
+    local.onTrackClick?.({
       participant: trackReference?.participant,
       track: publication(),
     });

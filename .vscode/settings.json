@@ -9,7 +9,6 @@
   "files.exclude": {
     "**/node_modules": true,
     "**/pnpm-lock.yaml": true,
-    "**/tsconfig.json": false
   },
   // Force to follow the `GUIDELINES.md`
   "editor.detectIndentation": false,
