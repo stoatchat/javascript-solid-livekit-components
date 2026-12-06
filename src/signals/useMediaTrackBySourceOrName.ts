@@ -8,7 +8,13 @@ import {
   log,
   setupMediaTrack,
 } from "@livekit/components-core";
-import { createEffect, createMemo, createSignal } from "solid-js";
+import {
+  Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from "solid-js";
 import type { JSX } from "solid-js/jsx-runtime";
 
 /** @public */
@@ -21,19 +27,22 @@ export interface UseMediaTrackOptions<T extends HTMLMediaElement> {
  * @internal
  */
 export function useMediaTrackBySourceOrName<T extends HTMLMediaElement>(
-  observerOptions: TrackIdentifier,
+  observerOptions: Accessor<TrackIdentifier>,
   options: UseMediaTrackOptions<T> = {},
 ) {
   const [publication, setPublication] = createSignal(
-    getTrackByIdentifier(observerOptions),
+    getTrackByIdentifier(observerOptions()),
   );
 
+  /* eslint-disable solid/reactivity */
+  // publication is used here for initial value, after that it is set by the effect below
   const [isMuted, setMuted] = createSignal(publication()?.isMuted);
   const [isSubscribed, setSubscribed] = createSignal(
     publication()?.isSubscribed,
   );
-
   const [track, setTrack] = createSignal(publication()?.track);
+  /* eslint-enable solid/reactivity */
+
   const [orientation, setOrientation] = createSignal<"landscape" | "portrait">(
     "landscape",
   );
@@ -41,7 +50,7 @@ export function useMediaTrackBySourceOrName<T extends HTMLMediaElement>(
 
   const mediaTrack = createMemo(() => {
     // { className, trackObserver }
-    return setupMediaTrack(observerOptions);
+    return setupMediaTrack(observerOptions());
   });
 
   createEffect(() => {
@@ -53,7 +62,7 @@ export function useMediaTrackBySourceOrName<T extends HTMLMediaElement>(
       setTrack(publication?.track);
     });
 
-    return () => subscription.unsubscribe();
+    onCleanup(() => subscription.unsubscribe());
   });
 
   createEffect(() => {
@@ -63,17 +72,20 @@ export function useMediaTrackBySourceOrName<T extends HTMLMediaElement>(
       if (previousElement) {
         t.detach(previousElement);
       }
-      if (el && !(isLocal(observerOptions.participant) && t.kind === "audio")) {
+      if (
+        el &&
+        !(isLocal(observerOptions().participant) && t.kind === "audio")
+      ) {
         console.info("attaching!");
         t.attach(el);
       }
     }
     previousElement = el;
-    return () => {
+    onCleanup(() => {
       if (previousElement) {
         t?.detach(previousElement);
       }
-    };
+    });
   });
 
   createEffect(() => {
@@ -99,10 +111,10 @@ export function useMediaTrackBySourceOrName<T extends HTMLMediaElement>(
       ...options.props,
       ...{
         className: mediaTrack().className,
-        "data-lk-local-participant": observerOptions.participant.isLocal,
+        "data-lk-local-participant": observerOptions().participant.isLocal,
         "data-lk-source": publication()?.source,
         ...(publication()?.kind === "video" && {
-          "data-lk-orientation": orientation,
+          "data-lk-orientation": orientation(),
         }),
       },
     }),

@@ -41,7 +41,7 @@ export function VideoTrack(props: VideoTrackProps) {
     "manageSubscription",
   ]);
 
-  const trackReference = useEnsureTrackRef(local.trackRef);
+  const trackReference = useEnsureTrackRef(() => local.trackRef);
 
   let mediaEl: HTMLVideoElement | undefined;
 
@@ -57,23 +57,25 @@ export function VideoTrack(props: VideoTrackProps) {
   createEffect(() => updateVisibility(visible()));
 
   createEffect(() => {
+    const ref = trackReference();
     if (
       local.manageSubscription &&
-      trackReference.publication instanceof RemoteTrackPublication &&
+      ref.publication instanceof RemoteTrackPublication &&
       maintainedVisibility() === false &&
       visible() === false
     ) {
-      trackReference.publication.setSubscribed(false);
+      ref.publication.setSubscribed(false);
     }
   });
 
   createEffect(() => {
+    const ref = trackReference();
     if (
       local.manageSubscription &&
-      trackReference.publication instanceof RemoteTrackPublication &&
+      ref.publication instanceof RemoteTrackPublication &&
       visible()
     ) {
-      trackReference.publication.setSubscribed(true);
+      ref.publication.setSubscribed(true);
     }
   });
 
@@ -90,7 +92,7 @@ export function VideoTrack(props: VideoTrackProps) {
   const clickHandler = (evt: MouseEvent) => {
     (remote.onClick as (evt: MouseEvent) => void)?.(evt);
     local.onTrackClick?.({
-      participant: trackReference?.participant,
+      participant: trackReference().participant,
       track: publication(),
     });
   };
@@ -98,7 +100,7 @@ export function VideoTrack(props: VideoTrackProps) {
   return (
     <video
       ref={mediaEl}
-      {...elementProps}
+      {...elementProps()}
       muted={true}
       onClick={clickHandler}
     />

@@ -26,9 +26,7 @@ export interface TrackLoopProps {
  * ```tsx
  * const trackRefs = useTracks([Track.Source.Camera]);
  * <TrackLoop tracks={trackRefs} >
- *  <TrackRefContext.Consumer>
- *    {(trackRef) => trackRef && <VideoTrack trackRef={trackRef}/>}
- *  </TrackRefContext.Consumer>
+ *    {() => <TrackContextConsumingComponent />}
  * <TrackLoop />
  * ```
  * @public
@@ -37,7 +35,7 @@ export function TrackLoop(props: TrackLoopProps) {
   return (
     <Key each={props.tracks()} by={(item) => getTrackReferenceId(item)}>
       {(trackReference) => (
-        <TrackRefContext.Provider value={trackReference()}>
+        <TrackRefContext.Provider value={trackReference}>
           {props.children({})}
         </TrackRefContext.Provider>
       )}
