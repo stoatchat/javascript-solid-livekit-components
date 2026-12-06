@@ -13,7 +13,7 @@ import {
   on,
   onCleanup,
 } from "solid-js";
-import { useMaybeRoomContext } from "src/context";
+import { useMaybeRoomContext } from "../context";
 import { useObservableState } from "./internal";
 
 /** @public */

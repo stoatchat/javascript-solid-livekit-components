@@ -6,8 +6,8 @@ import { log } from "@livekit/components-core";
 import { RemoteAudioTrack, RemoteTrackPublication } from "livekit-client";
 import { createEffect, onCleanup } from "solid-js";
 import type { JSX } from "solid-js/jsx-runtime";
-import { useMediaDeviceSelect } from "src/signals";
 import { useEnsureTrackRef } from "../../context";
+import { useMediaDeviceSelect } from "../../signals";
 import { useMediaTrackBySourceOrName } from "../../signals/useMediaTrackBySourceOrName";
 
 /** @public */
