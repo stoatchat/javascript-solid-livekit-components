@@ -1,0 +1,5 @@
+min_version = { soft = "2026.5.15", hard = "2026.5.12" }
+
+[tools]
+node = "26.2.0"
+pnpm = "11.15.1"

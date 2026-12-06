@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Start the dev suite"
+set -e
+
+pnpm exec vite serve dev
