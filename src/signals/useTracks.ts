@@ -1,7 +1,13 @@
 // @livekit/components-react@2.0.4
 // Apache-2.0
 
-import { Accessor, createEffect, createMemo, createSignal } from "solid-js";
+import {
+  Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from "solid-js";
 
 import {
   SourcesArray,
@@ -23,7 +29,7 @@ import { useEnsureRoom } from "../context";
 export type UseTracksOptions = {
   updateOnlyOn?: RoomEvent[];
   onlySubscribed?: boolean;
-  room?: Room;
+  room?: Accessor<Room | undefined>;
 };
 
 /** @public */
@@ -79,7 +85,7 @@ export function useTracks<T extends SourcesArray = Track.Source[]>(
       setParticipants(participants);
     });
 
-    return () => subscription.unsubscribe();
+    onCleanup(() => subscription.unsubscribe());
   });
 
   const maybeTrackReferences = createMemo(() => {

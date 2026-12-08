@@ -2,25 +2,21 @@
 // Apache-2.0
 
 import {
+  type SetMediaDeviceOptions,
   createMediaDeviceObserver,
   setupDeviceSelector,
 } from "@livekit/components-core";
 import { LocalAudioTrack, LocalVideoTrack, Room } from "livekit-client";
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  on,
-  onCleanup,
-} from "solid-js";
+import { filter } from "rxjs";
+import { Accessor, createMemo } from "solid-js";
 import { useMaybeRoomContext } from "../context";
 import { useObservableState } from "./internal";
 
 /** @public */
 export interface UseMediaDeviceSelectProps {
   kind: MediaDeviceKind;
-  room?: Room;
-  track?: LocalAudioTrack | LocalVideoTrack;
+  room?: Accessor<Room | undefined>;
+  track?: Accessor<LocalAudioTrack | LocalVideoTrack | undefined>;
   /**
    * this will call getUserMedia if the permissions are not yet given to enumerate the devices with device labels.
    * in some browsers multiple calls to getUserMedia result in multiple permission prompts.
@@ -56,49 +52,41 @@ export function useMediaDeviceSelect({
   track,
   requestPermissions,
   onError,
-}: UseMediaDeviceSelectProps) {
+}: UseMediaDeviceSelectProps): {
+  devices: Accessor<MediaDeviceInfo[]>;
+  className: Accessor<string>;
+  activeDeviceId: Accessor<string>;
+  setActiveMediaDevice: (
+    id: string,
+    options?: SetMediaDeviceOptions | undefined,
+  ) => Promise<void>;
+} {
   const roomContext = useMaybeRoomContext();
-  const roomFallback = createMemo(() => room ?? roomContext?.() ?? new Room());
-
-  // List of all devices.
-  const deviceObserver = createMemo(() =>
-    createMediaDeviceObserver(kind, onError, requestPermissions),
+  const roomFallback = createMemo(
+    () => room?.() ?? roomContext() ?? new Room(),
   );
 
-  const devices = useObservableState(deviceObserver(), [] as MediaDeviceInfo[]);
-
-  // Active device management.
-  const [currentDeviceId, setCurrentDeviceId] = createSignal(
-    roomFallback()?.getActiveDevice(kind) ?? "default",
+  const devices = useObservableState(
+    () => createMediaDeviceObserver(kind, onError, requestPermissions),
+    () => [] as MediaDeviceInfo[],
   );
 
   const deviceSelector = createMemo(() =>
-    setupDeviceSelector(kind, roomFallback()),
+    setupDeviceSelector(kind, roomFallback(), track?.()),
   );
 
-  createEffect(
-    on(
-      () => deviceSelector(),
-      ({ activeDeviceObservable }) => {
-        const listener = activeDeviceObservable.subscribe((deviceId) => {
-          if (!deviceId) {
-            return;
-          }
-          console.info("setCurrentDeviceId", deviceId);
-          setCurrentDeviceId(deviceId);
-        });
-
-        onCleanup(() => {
-          listener?.unsubscribe();
-        });
-      },
-    ),
+  // Active device management: the selector's observable pushes the room's
+  // ActiveDeviceChanged events; `useObservableState` seeds it lazily with the
+  // room's current selection so the id is correct at (re)subscribe time.
+  const activeDeviceId = useObservableState(
+    () => deviceSelector().activeDeviceObservable.pipe(filter((id) => !!id)),
+    () => roomFallback().getActiveDevice(kind) ?? "default",
   );
 
   return {
     devices,
     className: () => deviceSelector().className,
-    activeDeviceId: currentDeviceId,
+    activeDeviceId,
     setActiveMediaDevice: (
       ...args: Parameters<
         ReturnType<typeof deviceSelector>["setActiveMediaDevice"]

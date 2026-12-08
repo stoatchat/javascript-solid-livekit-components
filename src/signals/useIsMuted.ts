@@ -6,12 +6,12 @@ import {
   mutedObserver,
 } from "@livekit/components-core";
 import type { Participant, Track } from "livekit-client";
-import { Accessor, createEffect, createSignal } from "solid-js";
+import { Accessor, createEffect, createSignal, onCleanup } from "solid-js";
 import { useEnsureParticipant } from "../context";
 
 /** @public */
 export interface UseIsMutedOptions {
-  participant?: Participant;
+  participant?: Accessor<Participant | undefined>;
 }
 
 /**
@@ -20,33 +20,44 @@ export interface UseIsMutedOptions {
  *
  * @example
  * ```tsx
- * const isMuted = useIsMuted(track);
+ * const isMuted = useIsMuted(() => track);
  * ```
  * @public
  */
 export function useIsMuted(
-  trackRef: TrackReferenceOrPlaceholder,
+  trackRef: Accessor<TrackReferenceOrPlaceholder>,
 ): Accessor<boolean>;
 export function useIsMuted(
-  sourceOrTrackRef: TrackReferenceOrPlaceholder | Track.Source,
+  sourceOrTrackRef: Accessor<TrackReferenceOrPlaceholder | Track.Source>,
   options: UseIsMutedOptions = {},
-) {
-  const passedParticipant =
-    typeof sourceOrTrackRef === "string"
-      ? options.participant
-      : sourceOrTrackRef.participant;
+): Accessor<boolean> {
+  const passedParticipant = () => {
+    const ref = sourceOrTrackRef();
+    return typeof ref === "string" ? options.participant?.() : ref.participant;
+  };
+
   const p = useEnsureParticipant(passedParticipant);
-  const ref =
-    typeof sourceOrTrackRef === "string"
-      ? { participant: p, source: sourceOrTrackRef }
-      : sourceOrTrackRef;
-  const [isMuted, setIsMuted] = createSignal(
-    !!(ref.publication?.isMuted || p.getTrackPublication(ref.source)?.isMuted),
-  );
+
+  const ref = () => {
+    const r = sourceOrTrackRef();
+    return typeof r === "string"
+      ? { participant: p(), source: r, publication: undefined }
+      : r;
+  };
+
+  const isMutedNow = () => {
+    const r = ref();
+
+    return !!(
+      r.publication?.isMuted || p().getTrackPublication(r.source)?.isMuted
+    );
+  };
+
+  const [isMuted, setIsMuted] = createSignal(isMutedNow());
 
   createEffect(() => {
-    const listener = mutedObserver(ref).subscribe(setIsMuted);
-    return () => listener.unsubscribe();
+    const listener = mutedObserver(ref()).subscribe(setIsMuted);
+    onCleanup(() => listener.unsubscribe());
   });
 
   return isMuted;

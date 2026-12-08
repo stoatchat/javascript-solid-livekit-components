@@ -2,24 +2,27 @@
 // Apache-2.0
 
 import { encryptionStatusObservable } from "@livekit/components-core";
-import { createMemo } from "solid-js";
+import { Accessor } from "solid-js";
 import { useEnsureParticipant, useEnsureRoom } from "../context";
 import { useObservableState } from "./internal";
 
 import { type Participant, LocalParticipant } from "livekit-client";
-import type { Observable } from "rxjs";
 
 /**
  * @alpha
  */
-export function useIsEncrypted(participant?: Participant) {
+export function useIsEncrypted(
+  participant?: Accessor<Participant | undefined>,
+): Accessor<boolean> {
   const p = useEnsureParticipant(participant);
   const room = useEnsureRoom();
-
-  const observer = createMemo(() => encryptionStatusObservable(room(), p));
   const isEncrypted = useObservableState(
-    observer() as unknown as Observable<boolean>,
-    p instanceof LocalParticipant ? p.isE2EEEnabled : p.isEncrypted,
+    () => encryptionStatusObservable(room(), p()),
+    () => {
+      const part = p();
+      if (part instanceof LocalParticipant) return part.isE2EEEnabled;
+      else return part.isEncrypted;
+    },
   );
   return isEncrypted;
 }

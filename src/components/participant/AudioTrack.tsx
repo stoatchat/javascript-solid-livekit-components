@@ -56,7 +56,7 @@ export function AudioTrack(props: AudioTrackProps) {
     "muted",
     "enableBoosting",
   ]);
-  const trackReference = useEnsureTrackRef(local.trackRef);
+  const trackReference = useEnsureTrackRef(() => local.trackRef);
 
   let mediaEl: HTMLAudioElement | undefined;
 

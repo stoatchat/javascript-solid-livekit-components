@@ -2,7 +2,7 @@
 // Apache-2.0
 
 import { createMediaDeviceObserver } from "@livekit/components-core";
-import { createMemo } from "solid-js";
+import { Accessor } from "solid-js";
 import { useObservableState } from "./internal";
 
 /**
@@ -21,11 +21,10 @@ export function useMediaDevices({
 }: {
   kind: MediaDeviceKind;
   onError?: (e: Error) => void;
-}) {
-  const deviceObserver = createMemo(() =>
-    createMediaDeviceObserver(kind, onError),
+}): Accessor<MediaDeviceInfo[]> {
+  const devices = useObservableState(
+    () => createMediaDeviceObserver(kind, onError),
+    () => [] as MediaDeviceInfo[],
   );
-
-  const devices = useObservableState(deviceObserver(), [] as MediaDeviceInfo[]);
   return devices;
 }
