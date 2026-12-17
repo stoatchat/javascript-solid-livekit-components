@@ -14,6 +14,7 @@ import {
   createMemo,
   createSignal,
   onCleanup,
+  untrack,
 } from "solid-js";
 import type { JSX } from "solid-js/jsx-runtime";
 
@@ -72,9 +73,14 @@ export function useMediaTrackBySourceOrName<T extends HTMLMediaElement>(
       if (previousElement) {
         t.detach(previousElement);
       }
+      // useTracks makes new refs on every room event, tracking them here
+      // would re-attach the video and make it flash
       if (
         el &&
-        !(isLocal(observerOptions().participant) && t.kind === "audio")
+        !(
+          untrack(() => isLocal(observerOptions().participant)) &&
+          t.kind === "audio"
+        )
       ) {
         console.info("attaching!");
         t.attach(el);
